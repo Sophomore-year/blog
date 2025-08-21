@@ -1,0 +1,99 @@
+package com.example.controller;
+
+import cn.hutool.core.io.FileUtil;
+import com.example.common.Result;
+import com.example.exception.CustomException;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/files")
+public class FileController {
+    //System.getProperty("user.dir") 获取到当前项目的根路径“/blog”
+    // ‘/blog/files/’路径下
+    private static final String filePath = System.getProperty("user.dir")+"/files/";
+
+
+    @PostMapping("/upload")
+    public Result upload(MultipartFile file) {//以文件流形式接收前端发送来的数据
+        String originalFilename = file.getOriginalFilename();
+
+        //判断是否有这个路径没有就创建一个
+        if (!FileUtil.isDirectory(filePath)){
+            FileUtil.mkdir(filePath);
+        }
+
+        //个文件名加一个唯一的标识
+        String fileName = System.currentTimeMillis()+"_" + originalFilename;
+        //realPath完整的文件路径
+        String realPath = filePath+fileName;
+        //写入到后端文件
+        try {
+            FileUtil.writeBytes(file.getBytes(),realPath);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new CustomException("500","文件上传失败");
+        }
+
+        String url = "http://localhost:9091/files/download/"+fileName;
+
+        return Result.success(url);
+    }
+
+    @GetMapping("/download/{fileName}")
+    public void download(@PathVariable String fileName, HttpServletResponse response){
+        try {
+
+            //给文件名设置成统一的编码
+            response.addHeader("Content-Disposition","attachment;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
+            response.setContentType("application/octet-stream");
+
+            OutputStream os = response.getOutputStream();
+
+            String realPath = filePath+fileName;
+            //获取到文件字节数组
+            byte[] bytes = FileUtil.readBytes(realPath);
+            os.write(bytes);
+            os.flush();
+            os.close();
+        } catch (IOException e) {
+            throw new CustomException("500","文件下载失败");
+        }
+    }
+
+    @PostMapping("/wang/upload")
+    public Map<String,Object> wangEditorUpload(MultipartFile file){
+        String originalFilename = file.getOriginalFilename();
+        if (!FileUtil.isDirectory(filePath)) {
+            FileUtil.mkdir(filePath);
+        }
+        String fileName = System.currentTimeMillis()+"_" + originalFilename;
+        String realPath = filePath+fileName;
+        try {
+            FileUtil.writeBytes(file.getBytes(), realPath);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new CustomException("500","文件上传失败");
+        }
+
+        String url = "http://localhost:9091/files/download/"+fileName;
+        Map<String,Object> resMap = new HashMap<>();
+        List<Map<String,Object>> list = new ArrayList<>();
+        Map<String,Object> urlMap = new HashMap<>();
+        urlMap.put("url",url);
+        list.add(urlMap);
+        resMap.put("errno",0);
+        resMap.put("data",list);
+        return resMap;
+    }
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ActivityMapper">
+    <insert id="insert" parameterType="com.example.entity.Activity">
+        insert into activity (activity_name,activity_intro,content,cover_url,start_time,end_time,activity_type,activity_address,organizer,view_count)
+        values (#{activityName},#{activityIntro},#{content},#{coverUrl},#{startTime},#{endTime},#{activityType},#{activityAddress},#{organizer},#{viewCount})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Activity">
+        update activity
+        set
+        activity_name=#{activityName},activity_intro=#{activityIntro},content=#{content},cover_url=#{coverUrl},start_time=#{startTime},
+        end_time=#{endTime},activity_type=#{activityType},activity_address=#{activityAddress},organizer=#{organizer},view_count=#{viewCount}
+        where id=#{id}
+    </update>
+
+
+    <select id="selectAll" resultType="com.example.entity.Activity">
+        SELECT * FROM activity
+        <where>
+            <if test="activityName!= null"> activity_name like concat('%',#{activityName},'%')</if>
+        </where>
+    </select>
+</mapper>

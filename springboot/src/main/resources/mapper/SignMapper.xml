@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SignMapper">
+    <insert id="insert" parameterType="com.example.entity.Sign">
+        insert into sign (activity_id,user_id,sign_time)
+            values (#{activityId},#{userId},#{signTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Sign">
+        update sign
+        set
+            activity_id=#{activityId},user_id=#{userId},sign_time=#{signTime}
+        where id=#{id}
+    </update>
+
+    <select id="selectAll" resultType="com.example.entity.Sign">
+        select sign.* ,
+        user.name as userName,
+        activity.activity_name as activityName
+        from sign
+        left join user on sign.user_id = user.id
+        left join activity on sign.activity_id = activity.id
+        <where>
+            <if test="userName!= null"> user.name like concat('%',#{userName},'%')</if>
+        </where>
+        order by id desc
+    </select>
+</mapper>

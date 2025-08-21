@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CommentsMapper">
+
+    <insert id="insert" parameterType="com.example.entity.Comments">
+        insert into comments (content,user_id,parent_id,root_id,create_time,related_id,content_type)
+        values (#{content},#{userId},#{parentId},#{rootId},#{createTime},#{relatedId},#{contentType})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Comments">
+        update comments
+        set
+        content=#{content},user_id=#{userId},parent_id=#{parentId},root_id=#{rootId},
+        create_time=#{createTime},related_id=#{relatedId},content_type=#{contentType})
+        where id=#{id}
+    </update>
+
+
+    <select id="selectAll" resultType="com.example.entity.Comments">
+        select
+            comments.*,
+            user.name as userName
+        from comments
+        left join user on comments.user_id = user.id
+        <where>
+            <if test="userName != null"> user.name like concat('%',#{userName},'%')</if>
+        </where>
+        order by comments.id desc
+    </select>
+
+    <select id="selectAllByBlogId" resultType="com.example.entity.Comments">
+        select
+        comments.*,
+        user.name as userName,
+        user.avatar as userAvatar,
+        blog.id as relatedId
+        from comments
+        left join user on comments.user_id = user.id
+        left join blog on comments.related_id = blog.id
+        where comments.related_id = #{id}
+        order by comments.id desc
+    </select>
+
+    <select id="selectAllByUserId" resultType="com.example.entity.Comments">
+        select
+        comments.*,
+        user.name as userName
+        from comments
+        left join user on comments.user_id = user.id
+        <where>
+            <if test="userId != null"> user.id like concat('%',#{id},'%')</if>
+        </where>
+        order by comments.id desc
+    </select>
+
+
+
+</mapper>

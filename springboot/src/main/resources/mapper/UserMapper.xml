@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+    <insert id="insert" parameterType="com.example.entity.User">
+        insert into user (username,password,name,age,avatar,role,sex,phone,email,description)
+            values (#{username},#{password},#{name},#{age},#{avatar},#{role},#{sex},#{phone},#{email},#{description})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.User">
+        update user set  username=#{username}, password=#{password},
+                        name=#{name},age=#{age}, avatar=#{avatar}, role=#{role}, sex=#{sex}, phone=#{phone}, email=#{email},
+                        description=#{description}
+        where id=#{id}
+    </update>
+
+    <select id="selectAll" resultType="com.example.entity.User">
+        select * from user
+        <where>
+            <if test="name != null"> name like concat('%',#{name},'%')</if>
+        </where>
+        order by id desc
+    </select>
+</mapper>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.BlogMapper">
+
+    <insert id="insert" parameterType="com.example.entity.Blog">
+        insert into blog (title,descr,content,cover,user_id,create_time,category_id)
+            values (#{title},#{descr},#{content},#{cover},#{userId},#{createTime},#{categoryId})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Blog">
+        update blog  b
+        join user u on b.user_id = u.id
+        join bcategory bc on b.category_id = bc.id
+        set
+            b.title=#{title},b.descr=#{descr},b.content=#{content},b.cover=#{cover},
+            b.user_id=#{userId},b.create_time=#{createTime},b.read_count=#{readCount},b.category_id=#{categoryId}
+        where b.id = #{id}
+    </update>
+
+    <select id="selectAll" resultType="com.example.entity.Blog">
+        select
+            blog.id ,blog.title ,blog.descr ,blog.content ,blog.cover ,blog.tags ,blog.user_id ,blog.create_time ,blog.read_count ,blog.category_id ,
+            user.name as userName ,
+            bcategory.name as categoryName
+        from blog
+        left join bcategory on blog.category_id = bcategory.id
+        left join user on blog.user_id = user.id
+        <where>
+            <if test="title != null"> title like concat('%',#{title},'%')</if>
+        </where>
+        order by blog.id desc
+    </select>
+
+    <select id="selectByCategoryId" resultType="com.example.entity.Blog">
+        select blog.* ,bcategory.id as categoryId, user.id as userId ,
+        user.name as userName ,bcategory.name as categoryName
+        from blog
+        left join bcategory on blog.category_id = bcategory.id
+        left join user on blog.user_id = user.id
+        <where>
+            category_id = #{categoryId}
+        </where>
+        order by blog.id desc
+    </select>
+
+    <select id="selectByTitle" resultType="com.example.entity.Blog">
+        select blog.* ,bcategory.id as categoryId, user.id as userId ,
+        user.name as userName ,bcategory.name as categoryName
+        from blog
+        left join bcategory on blog.category_id = bcategory.id
+        left join user on blog.user_id = user.id
+        <where>
+            <if test="title != null"> title like concat('%',#{title},'%')</if>
+        </where>
+        order by blog.id desc
+    </select>
+
+</mapper>
